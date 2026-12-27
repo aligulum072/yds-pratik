@@ -2,193 +2,52 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <title>YDS Pratik</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YDS Pratik v2</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #090d16; color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
-    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; gap: 8px; }
-    .title { font-size: 20px; font-weight: 700; color: #38bdf8; }
-    .score { font-size: 13px; background: #131c31; padding: 6px 12px; border-radius: 20px; border: 1px solid #1e293b; white-space: nowrap; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
-    .badge { display: inline-block; font-size: 12px; font-weight: 600; color: #38bdf8; background: rgba(56,189,248,0.12); padding: 4px 10px; border-radius: 8px; margin-bottom: 10px; }
-    .passage { background: #0b1120; border-left: 3px solid #38bdf8; padding: 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.6; color: #cbd5e1; margin-bottom: 14px; }
-    .question { font-size: 16px; line-height: 1.55; color: #f8fafc; margin-bottom: 16px; }
-    .options { display: flex; flex-direction: column; gap: 10px; }
-    .opt { background: #1e293b; border: 1.5px solid #334155; color: #f1f5f9; padding: 13px 14px; border-radius: 12px; text-align: left; font-size: 15px; cursor: pointer; transition: 0.15s; display: flex; gap: 10px; align-items: flex-start; }
-    .opt.selected { border-color: #38bdf8; background: rgba(56,189,248,0.15); }
-    .opt.correct { border-color: #22c55e; background: rgba(34,197,94,0.2); color: #bbf7d0; }
-    .opt.wrong { border-color: #ef4444; background: rgba(239,68,68,0.2); color: #fecaca; }
-    .opt-key { font-weight: 700; color: #38bdf8; min-width: 22px; }
-    .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
-    .btn-primary { background: #0284c7; color: #fff; }
-    .btn-primary:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
-    .btn-next { background: #22c55e; color: #052e16; }
-    .feedback { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.55; display: none; }
-    .feedback.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid #22c55e; color: #dcfce7; }
-    .feedback.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid #ef4444; color: #fee2e2; }
-    .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .cat { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 7px 12px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
-    .cat.active { background: #38bdf8; color: #090d16; font-weight: 700; border-color: #38bdf8; }
-    .start-box { text-align: center; padding: 26px 16px; }
-    .start-box h2 { font-size: 22px; margin-bottom: 8px; color: #f8fafc; }
-    .start-box p { font-size: 14.5px; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
-    .start-cats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+    body{background:#090d16;color:#e2e8f0;font-family:sans-serif;display:flex;justify-content:center;padding:16px}
+    .app{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+    .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px}
+    .cats{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+    .cat{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:6px 10px;border-radius:16px;cursor:pointer}
+    .cat.active{background:#38bdf8;color:#090d16;font-weight:700}
+    .opt{display:block;width:100%;text-align:left;background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:11px;border-radius:10px;margin-top:8px;cursor:pointer}
+    .ok{border-color:#22c55e;background:#14532d}
+    .err{border-color:#ef4444;background:#7f1d1d}
+    .btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;margin-top:10px;cursor:pointer}
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div class="title">YDS Pratik</div>
-      <div class="score" id="scoreBox">Dogru: 0 | Yanlis: 0</div>
-    </div>
-
-    <div id="startScreen" class="card start-box">
-      <h2>YDS Soru Pratigi</h2>
-      <p>Soru tipini sec ve Basla'ya dokun. Sorular tip, saglik, ekonomi, cevre, tarih ve teknoloji alanlarina dagitilmistir.</p>
-      <div class="start-cats" id="startCatBar"></div>
-      <button class="btn btn-primary" onclick="startQuiz()">Basla</button>
-    </div>
-
-    <div id="quizScreen" style="display:none; flex-direction:column; gap:12px;">
-      <div class="cats" id="catBar"></div>
-      <div class="card">
-        <div class="badge" id="qCat">Kategori</div>
-        <div class="passage" id="qPassage" style="display:none;"></div>
-        <div class="question" id="qText"></div>
-        <div class="options" id="optList"></div>
-        <div class="feedback" id="fbBox"></div>
-      </div>
-      <button class="btn btn-primary" id="actionBtn" onclick="handleAction()" disabled>Devam Et</button>
-    </div>
+<div class="app">
+  <div class="card" id="start">
+    <h3>YDS Pratik (v2 - Karma Konular)</h3>
+    <div class="cats" id="startCats"></div>
+    <button class="btn" onclick="begin()">Basla</button>
   </div>
-
+  <div class="card" id="quiz" style="display:none">
+    <div id="meta" style="color:#38bdf8;font-size:13px"></div>
+    <p id="passage" style="display:none;background:#0b1120;padding:10px;border-radius:8px"></p>
+    <p id="qtext" style="margin:10px 0;font-weight:600"></p>
+    <div id="opts"></div>
+    <div id="exp" style="margin-top:10px;font-size:14px"></div>
+    <button class="btn" id="nextBtn" onclick="nextStep()" disabled>Devam Et</button>
+  </div>
+</div>
 <script>
-const QUESTIONS = [
-  { cat: "Edat & Dil Bilgisi", q: "The rise in chronic insomnia has been largely attributed ---- irregular screen exposure rather than caffeine alone.", opts: ["by", "to", "with", "from", "at"], ans: 1, exp: "'Attribute something to something' kalibi 'to' edati alir." },
-  { cat: "Edat & Dil Bilgisi", q: "Early archaeological finds in Anatolia were once ascribed ---- trade links with Mesopotamia, though newer evidence suggests local innovation.", opts: ["for", "by", "to", "with", "over"], ans: 2, exp: "'Ascribe to' yapisi 'to' edatiyla kullanilir." },
-  { cat: "Edat & Dil Bilgisi", q: "It is essential that every hospital laboratory ---- strict calibration checks before releasing diagnostic results.", opts: ["is", "was", "be", "has been", "will be"], ans: 2, exp: "'It is essential that...' sonrasinda fiil yalin (be) gelir." },
-  { cat: "Zamanlar", q: "Since solar panel efficiency ---- sharply in the late 2010s, utility-scale installations ---- across arid regions.", opts: ["has improved / expanded", "improved / have expanded", "had improved / were expanding", "improves / will expand", "was improving / had expanded"], ans: 1, exp: "'Since + gecmis zaman' Simple Past (improved), ana cumle Present Perfect (have expanded) alir." },
-  { cat: "Zamanlar", q: "Since the central bank ---- inflation targeting in 2018, household borrowing costs ---- through several cycles.", opts: ["was adopting / had fluctuated", "has adopted / fluctuated", "adopted / have fluctuated", "adopts / fluctuate", "had adopted / were fluctuating"], ans: 2, exp: "Gecmisteki baslangic 'adopted', bugune uzanan surec 'have fluctuated' ile ifade edilir." },
-  { cat: "Baglaclar", q: "---- had the vaccine rollout begun than hospital admissions from severe pneumonia started to fall.", opts: ["Not only", "Hardly", "No sooner", "Scarcely", "Neither"], ans: 2, exp: "Ortadaki 'than' ipucu 'No sooner ... than' ikili baglacini gerektirir." },
-  { cat: "Baglaclar", q: "---- had the drought eased than agricultural agencies warned of soil salinity in irrigated plains.", opts: ["Hardly", "No sooner", "Rarely", "Not once", "Seldom"], ans: 1, exp: "'than' ile eslesen devrik yapi 'No sooner' dir." },
-  { cat: "Cumle Tamamlama", q: "Urban reforestation lowers summer street temperatures, ----.", opts: ["despite concrete roofs reflects more sunlight in winter", "which reduces cooling demand in densely built neighborhoods", "because soil moisture has vanished across all continents", "unless municipal parks are closed during heatwaves", "whereas tree canopies never absorb airborne pollutants"], ans: 1, exp: "Virgulden sonra gelen 'which' onceki sonucun etkisini aciklar." },
-  { cat: "Kelime", q: "Sudden cuts to preventive funding can ---- decades of progress in maternal healthcare.", opts: ["facilitate", "jeopardize", "comply", "alleviate", "endorse"], ans: 1, exp: "Ilerlemeyi 'tehlikeye atmak' anlaminda 'jeopardize' kullanilir." },
-  { cat: "Kelime", q: "Chronic sleep deprivation can severely ---- memory consolidation in university students.", opts: ["impair", "foster", "validate", "exempt", "surpass"], ans: 0, exp: "Islevi 'bozmak/zayiflatmak' anlaminda 'impair' dogrudur." },
-  { cat: "Ceviri", q: "Although renewable grids reduce carbon emissions, intermittency still requires large-scale energy storage to keep electricity prices stable.", opts: ["Yenilenebilir sebekeler karbon emisyonlarini azaltsa da elektrik fiyatlarini sabit tutmak icin hala buyuk olcekli enerji depolamasi gerekir.", "Elektrik fiyatlari sabit kaldigi icin yenilenebilir sebekeler karbon emisyonlarini buyuk olcude azaltmaktadir.", "Enerji depolama sistemleri gelistirilmedikce yenilenebilir sebekeler karbon emisyonlarini dusuremez.", "Karbon emisyonlarinin azalmasi sayesinde enerji depolama ihtiyacinin onune gecilmistir.", "Yenilenebilir sebekeler yalnizca kucuk olcekli depolama ile fiyat istikrari saglayabilir."], ans: 0, exp: "'Although' zitligi ve 'still requires' ifadesi A sikkinda karsilanir." },
-  { cat: "Restatement", q: "Rising housing costs in city centers have pushed many young professionals to commute from outer suburbs.", opts: ["Outer suburbs have become more expensive than city centers due to commuter demand.", "Because housing in city centers has grown costlier, many young workers now travel in from outer suburbs.", "Commuting from outer suburbs is the main reason city-center rents have doubled.", "Young professionals refused to move to suburbs despite lower rents near the center.", "City councils lowered transit fares so that suburbs would lose residents."], ans: 1, exp: "Merkezdeki kira artisi nedeniyle dis bolgelerden gelis-gidis yapilmasi B sikkinda aynen korunur." },
-  { cat: "Paragraf", p: "Vertical farming allows leafy greens to be grown indoors using stacked trays and LED lighting. Proponents emphasize water recycling and protection against hailstorms, yet high electricity bills still limit profitability to high-margin crops such as herbs and microgreens.", q: "It is stated in the passage that vertical farming currently faces a limit because ----.", opts: ["leafy greens cannot grow under artificial lighting", "electricity expenses make many crops unprofitable", "indoor trays require more water than open fields", "cities ban commercial greenhouses near markets", "microgreens spoil faster than root vegetables"], ans: 1, exp: "Metnin son kisminda yuksek elektrik faturalarinin karliligi yuksek marjli urunlerle sinirladigi belirtilir." }
+const Q=[
+  {c:"Edat",q:"Chronic insomnia is often attributed ---- irregular screen exposure.",o:["by","to","with","from","at"],a:1,e:"attribute to kalibi."},
+  {c:"Zaman",q:"Since solar costs ---- sharply, installations ---- fast.",o:["fell / have grown","have fallen / grew","had fallen / grew","fall / will grow","were falling / had grown"],a:0,e:"Since + V2, ana cumle have/has + V3."},
+  {c:"Baglac",q:"---- had the trial ended than researchers published the data.",o:["Hardly","No sooner","Rarely","Seldom","Even"],a:1,e:"No sooner ... than."},
+  {c:"Kelime",q:"Budget cuts can ---- preventive health programs.",o:["foster","jeopardize","endorse","validate","exempt"],a:1,e:"jeopardize = tehlikeye atmak."},
+  {c:"Paragraf",p:"Vertical farms cut water waste with LED trays, yet electricity costs limit profits.",q:"The main limitation mentioned is ----.",o:["high power bills","lack of seeds","poor soil","short shelf life"],a:0,e:"Metinde elektrik maliyeti vurgulanir."}
 ];
-
-let activeCat = "Tumu", pool = [], idx = 0, selected = null, checked = false, okCount = 0, errCount = 0;
-
-function getCategories() {
-  return ["Tumu", ...new Set(QUESTIONS.map(q => q.cat))];
-}
-
-function renderStartCats() {
-  const bar = document.getElementById("startCatBar");
-  bar.innerHTML = "";
-  getCategories().forEach(c => {
-    const btn = document.createElement("button");
-    btn.className = "cat" + (c === activeCat ? " active" : "");
-    btn.textContent = c;
-    btn.onclick = () => { activeCat = c; renderStartCats(); };
-    bar.appendChild(btn);
-  });
-}
-
-function startQuiz() {
-  document.getElementById("startScreen").style.display = "none";
-  document.getElementById("quizScreen").style.display = "flex";
-  renderCats();
-  resetPool();
-}
-
-function renderCats() {
-  const bar = document.getElementById("catBar");
-  bar.innerHTML = "";
-  getCategories().forEach(c => {
-    const btn = document.createElement("button");
-    btn.className = "cat" + (c === activeCat ? " active" : "");
-    btn.textContent = c;
-    btn.onclick = () => { activeCat = c; renderCats(); resetPool(); };
-    bar.appendChild(btn);
-  });
-}
-
-function resetPool() {
-  const list = activeCat === "Tumu" ? [...QUESTIONS] : QUESTIONS.filter(q => q.cat === activeCat);
-  pool = list.sort(() => Math.random() - 0.5);
-  idx = 0;
-  loadQuestion();
-}
-
-function loadQuestion() {
-  if (idx >= pool.length) {
-    pool = [...pool].sort(() => Math.random() - 0.5);
-    idx = 0;
-  }
-  const item = pool[idx];
-  selected = null; checked = false;
-  document.getElementById("qCat").textContent = item.cat;
-  const pEl = document.getElementById("qPassage");
-  if (item.p) { pEl.style.display = "block"; pEl.textContent = item.p; } else { pEl.style.display = "none"; }
-  document.getElementById("qText").textContent = item.q;
-  const letters = ["A", "B", "C", "D", "E"];
-  const optList = document.getElementById("optList");
-  optList.innerHTML = "";
-  item.opts.forEach((o, i) => {
-    const btn = document.createElement("button");
-    btn.className = "opt";
-    btn.id = "opt_" + i;
-    btn.onclick = () => pick(i);
-    btn.innerHTML = `<span class="opt-key">${letters[i]})</span><span>${o}</span>`;
-    optList.appendChild(btn);
-  });
-  const fb = document.getElementById("fbBox");
-  fb.className = "feedback"; fb.textContent = "";
-  const btn = document.getElementById("actionBtn");
-  btn.textContent = "Devam Et"; btn.className = "btn btn-primary"; btn.disabled = true;
-}
-
-function pick(i) {
-  if (checked) return;
-  selected = i;
-  document.querySelectorAll(".opt").forEach((el, k) => el.classList.toggle("selected", k === i));
-  document.getElementById("actionBtn").disabled = false;
-}
-
-function handleAction() {
-  if (!checked) {
-    checked = true;
-    const item = pool[idx];
-    const letters = ["A", "B", "C", "D", "E"];
-    document.getElementById("opt_" + item.ans).classList.add("correct");
-    const fb = document.getElementById("fbBox");
-    if (selected === item.ans) {
-      okCount++;
-      fb.className = "feedback ok";
-      fb.innerHTML = `<strong>Dogru!</strong> ${item.exp}`;
-    } else {
-      errCount++;
-      if (selected !== null) document.getElementById("opt_" + selected).classList.add("wrong");
-      fb.className = "feedback err";
-      fb.innerHTML = `<strong>Yanlis. Dogru cevap: ${letters[item.ans]})</strong><br>${item.exp}`;
-    }
-    document.getElementById("scoreBox").textContent = `Dogru: ${okCount} | Yanlis: ${errCount}`;
-    const btn = document.getElementById("actionBtn");
-    btn.textContent = "Sonraki Soru ->";
-    btn.className = "btn btn-next";
-  } else {
-    idx++;
-    loadQuestion();
-  }
-}
-
-renderStartCats();
+let cat="Tumu",list=[],i=0,sel=null,checked=false;
+const cats=()=>["Tumu",...new Set(Q.map(x=>x.c))];
+function drawStart(){startCats.innerHTML="";cats().forEach(x=>{const b=document.createElement("button");b.className="cat"+(x===cat?" active":"");b.textContent=x;b.onclick=()=>{cat=x;drawStart()};startCats.appendChild(b)});}
+function begin(){start.style.display="none";quiz.style.display="block";list=(cat==="Tumu"?Q:Q.filter(x=>x.c===cat)).sort(()=>Math.random()-.5);i=0;load();}
+function load(){const item=list[i%list.length];sel=null;checked=false;meta.textContent=item.c;passage.style.display=item.p?"block":"none";passage.textContent=item.p||"";qtext.textContent=item.q;exp.textContent="";nextBtn.disabled=true;nextBtn.textContent="Devam Et";opts.innerHTML="";item.o.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCDE"[k]+") "+t;b.onclick=()=>{if(checked)return;sel=k;[...opts.children].forEach((n,m)=>n.classList.toggle("active",m===k));nextBtn.disabled=false};opts.appendChild(b)});}
+function nextStep(){const item=list[i%list.length];if(!checked){checked=true;opts.children[item.a].classList.add("ok");if(sel!==item.a&&sel!==null)opts.children[sel].classList.add("err");exp.textContent=(sel===item.a?"Dogru: ":"Yanlis ("+"ABCDE"[item.a]+"): ")+item.e;nextBtn.textContent="Sonraki Soru";}else{i++;load();}}
+drawStart();
 </script>
 </body>
 </html>
