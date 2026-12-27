@@ -2,52 +2,327 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YDS Pratik v2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>YDS Pratik v4</title>
   <style>
-    body{background:#090d16;color:#e2e8f0;font-family:sans-serif;display:flex;justify-content:center;padding:16px}
-    .app{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
-    .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px}
-    .cats{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-    .cat{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:6px 10px;border-radius:16px;cursor:pointer}
-    .cat.active{background:#38bdf8;color:#090d16;font-weight:700}
-    .opt{display:block;width:100%;text-align:left;background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:11px;border-radius:10px;margin-top:8px;cursor:pointer}
-    .ok{border-color:#22c55e;background:#14532d}
-    .err{border-color:#ef4444;background:#7f1d1d}
-    .btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;margin-top:10px;cursor:pointer}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #090d16; color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+    .app { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; gap: 8px; }
+    .title { font-size: 20px; font-weight: 700; color: #38bdf8; }
+    .stats { display: flex; gap: 6px; align-items: center; }
+    .pill { font-size: 12.5px; background: #131c31; padding: 6px 10px; border-radius: 20px; border: 1px solid #1e293b; white-space: nowrap; }
+    .pill.rem { color: #38bdf8; font-weight: 600; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .passage { background: #0b1120; border-left: 3px solid #38bdf8; padding: 13px; border-radius: 8px; font-size: 14.5px; line-height: 1.65; color: #cbd5e1; margin-bottom: 14px; }
+    .question { font-size: 16px; line-height: 1.55; color: #f8fafc; margin-bottom: 16px; font-weight: 500; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt { background: #1e293b; border: 2px solid #334155; color: #f1f5f9; padding: 13px 14px; border-radius: 12px; text-align: left; font-size: 15px; cursor: pointer; transition: 0.12s; display: flex; gap: 10px; align-items: flex-start; }
+    .opt.selected { border-color: #38bdf8; background: rgba(56,189,248,0.26); box-shadow: 0 0 0 2px rgba(56,189,248,0.45); }
+    .opt.correct { border-color: #22c55e; background: rgba(34,197,94,0.24); color: #dcfce7; box-shadow: 0 0 0 2px rgba(34,197,94,0.4); }
+    .opt.wrong { border-color: #ef4444; background: rgba(239,68,68,0.24); color: #fee2e2; box-shadow: 0 0 0 2px rgba(239,68,68,0.4); }
+    .opt-key { font-weight: 800; color: #38bdf8; min-width: 24px; }
+    .opt-mark { margin-left: auto; font-weight: 800; }
+    .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
+    .btn-next { background: #22c55e; color: #052e16; }
+    .btn-sec { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .feedback { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.55; display: none; }
+    .feedback.ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid #22c55e; color: #dcfce7; }
+    .feedback.err { display: block; background: rgba(239,68,68,0.14); border: 1px solid #ef4444; color: #fee2e2; }
+    .center-box { text-align: center; padding: 28px 18px; }
+    .center-box h2 { font-size: 22px; margin-bottom: 10px; color: #f8fafc; }
+    .center-box p { font-size: 14.5px; color: #94a3b8; margin-bottom: 20px; line-height: 1.55; }
+    .end-actions { display: flex; flex-direction: column; gap: 10px; }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="card" id="start">
-    <h3>YDS Pratik (v2 - Karma Konular)</h3>
-    <div class="cats" id="startCats"></div>
-    <button class="btn" onclick="begin()">Basla</button>
+  <div class="app">
+    <div class="header">
+      <div class="title">YDS Pratik v4</div>
+      <div class="stats">
+        <div class="pill rem" id="remBox">Kalan: 0</div>
+        <div class="pill" id="scoreBox">D: 0 | Y: 0</div>
+      </div>
+    </div>
+
+    <div id="startScreen" class="card center-box">
+      <h2>Karma YDS Soru Havuzu</h2>
+      <p id="startInfo">Tum soru tipleri (edat, zaman, baglac, kelime, ceviri, restatement ve paragraf) karisik gelir. Cozulen sorular havuz bitene kadar tekrar etmez.</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Basla</button>
+    </div>
+
+    <div id="quizScreen" style="display:none; flex-direction:column; gap:12px;">
+      <div class="card">
+        <div class="passage" id="qPassage" style="display:none;"></div>
+        <div class="question" id="qText"></div>
+        <div class="options" id="optList"></div>
+        <div class="feedback" id="fbBox"></div>
+      </div>
+      <button class="btn btn-primary" id="actionBtn" onclick="handleAction()" disabled>Devam Et</button>
+    </div>
+
+    <div id="endScreen" class="card center-box" style="display:none;">
+      <h2>Havuz Tamamlandi!</h2>
+      <p id="endSummary">Mevcut soru havuzundaki tum sorulari cozdun.</p>
+      <div class="end-actions">
+        <button class="btn btn-primary" id="retryWrongBtn" onclick="retryWrongOnly()">Sadece Yanlislarimi Tekrarla</button>
+        <button class="btn btn-sec" onclick="resetAllProgress()">Tum Havuzu Sifirla ve Bastan Basla</button>
+      </div>
+    </div>
   </div>
-  <div class="card" id="quiz" style="display:none">
-    <div id="meta" style="color:#38bdf8;font-size:13px"></div>
-    <p id="passage" style="display:none;background:#0b1120;padding:10px;border-radius:8px"></p>
-    <p id="qtext" style="margin:10px 0;font-weight:600"></p>
-    <div id="opts"></div>
-    <div id="exp" style="margin-top:10px;font-size:14px"></div>
-    <button class="btn" id="nextBtn" onclick="nextStep()" disabled>Devam Et</button>
-  </div>
-</div>
+
 <script>
-const Q=[
-  {c:"Edat",q:"Chronic insomnia is often attributed ---- irregular screen exposure.",o:["by","to","with","from","at"],a:1,e:"attribute to kalibi."},
-  {c:"Zaman",q:"Since solar costs ---- sharply, installations ---- fast.",o:["fell / have grown","have fallen / grew","had fallen / grew","fall / will grow","were falling / had grown"],a:0,e:"Since + V2, ana cumle have/has + V3."},
-  {c:"Baglac",q:"---- had the trial ended than researchers published the data.",o:["Hardly","No sooner","Rarely","Seldom","Even"],a:1,e:"No sooner ... than."},
-  {c:"Kelime",q:"Budget cuts can ---- preventive health programs.",o:["foster","jeopardize","endorse","validate","exempt"],a:1,e:"jeopardize = tehlikeye atmak."},
-  {c:"Paragraf",p:"Vertical farms cut water waste with LED trays, yet electricity costs limit profits.",q:"The main limitation mentioned is ----.",o:["high power bills","lack of seeds","poor soil","short shelf life"],a:0,e:"Metinde elektrik maliyeti vurgulanir."}
+const QUESTIONS = [
+  { id: 1, q: "The rise in chronic insomnia has been largely attributed ---- irregular screen exposure rather than caffeine alone.", opts: ["by", "to", "with", "from", "at"], ans: 1, exp: "'Attribute something to something' kalibi her zaman 'to' edati alir." },
+  { id: 2, q: "Early archaeological finds in Anatolia were once ascribed ---- trade links with Mesopotamia, though newer evidence suggests local innovation.", opts: ["for", "by", "to", "with", "over"], ans: 2, exp: "'Ascribe to' tipki 'attribute to' gibi 'to' edatiyla kullanilir." },
+  { id: 3, q: "It is essential that every hospital laboratory ---- strict calibration checks before releasing diagnostic results.", opts: ["is", "was", "be", "has been", "will be"], ans: 2, exp: "'It is essential that...' yapisindan sonra fiil yalin (be) kullanilir." },
+  { id: 4, q: "Since solar panel efficiency ---- sharply in the late 2010s, utility-scale installations ---- across arid regions.", opts: ["has improved / expanded", "improved / have expanded", "had improved / were expanding", "improves / will expand", "was improving / had expanded"], ans: 1, exp: "'Since + gecmis nokta' Simple Past (improved), ana cumle Present Perfect (have expanded) alir." },
+  { id: 5, q: "Since the central bank ---- inflation targeting in 2018, household borrowing costs ---- through several cycles.", opts: ["was adopting / had fluctuated", "has adopted / fluctuated", "adopted / have fluctuated", "adopts / fluctuate", "had adopted / were fluctuating"], ans: 2, exp: "'Since' icindeki eylem gecmiste tamamlandigi icin 'adopted', bugune uzanan surec 'have fluctuated' olur." },
+  { id: 6, q: "---- had the vaccine rollout begun than hospital admissions from severe pneumonia started to fall.", opts: ["Not only", "Hardly", "No sooner", "Scarcely", "Neither"], ans: 2, exp: "Cumle ortasindaki 'than' ipucu 'No sooner ... than' ikili baglacini gerektirir." },
+  { id: 7, q: "---- had the drought eased than agricultural agencies warned of soil salinity in irrigated plains.", opts: ["Hardly", "No sooner", "Rarely", "Not once", "Seldom"], ans: 1, exp: "Ortadaki 'than' ipucu dogrudan 'No sooner ... than' devrik yapisini gerektirir." },
+  { id: 8, q: "Sudden cuts to preventive funding can ---- decades of progress in maternal healthcare.", opts: ["facilitate", "jeopardize", "comply", "alleviate", "endorse"], ans: 1, exp: "Ilerlemeyi 'tehlikeye atmak' anlaminda 'jeopardize' kullanilir." },
+  { id: 9, q: "Chronic sleep deprivation can severely ---- memory consolidation in university students.", opts: ["impair", "foster", "validate", "exempt", "surpass"], ans: 0, exp: "Bilissel islevi 'bozmak/zayiflatmak' anlaminda 'impair' dogrudur." },
+  { id: 10, q: "Urban reforestation lowers summer street temperatures, ----.", opts: ["despite concrete roofs reflects more sunlight in winter", "which reduces cooling demand in densely built neighborhoods", "because soil moisture has vanished across all continents", "unless municipal parks are closed during heatwaves", "whereas tree canopies never absorb airborne pollutants"], ans: 1, exp: "Virgulden sonra gelen 'which' ilgi zamiri onceki cumlenin sonucunu aciklar." },
+  { id: 11, q: "Although renewable grids reduce carbon emissions, intermittency still requires large-scale energy storage to keep electricity prices stable.", opts: ["Yenilenebilir sebekeler karbon emisyonlarini azaltsa da elektrik fiyatlarini sabit tutmak icin hala buyuk olcekli enerji depolamasi gerekir.", "Elektrik fiyatlari sabit kaldigi icin yenilenebilir sebekeler karbon emisyonlarini buyuk olcude azaltmaktadir.", "Enerji depolama sistemleri gelistirilmedikce yenilenebilir sebekeler karbon emisyonlarini dusuremez.", "Karbon emisyonlari azaldigi icin enerji depolama ihtiyacinin onune gecilmistir.", "Yenilenebilir sebekeler yalnizca kucuk olcekli depolama ile fiyat istikrari saglayabilir."], ans: 0, exp: "'Although' zitlik baglaci ve 'still requires' ifadesi dogru ceviride korunur." },
+  { id: 12, q: "Rising housing costs in city centers have pushed many young professionals to commute from outer suburbs.", opts: ["Outer suburbs have become more expensive than city centers due to commuter demand.", "Because housing in city centers has grown costlier, many young workers now travel in from outer suburbs.", "Commuting from suburbs caused city-center rents to double.", "Young professionals refused to move to suburbs despite lower rents near the center.", "City councils lowered transit fares so that suburbs would lose residents."], ans: 1, exp: "Merkezdeki konut maliyetinin artmasi nedeniyle dis bolgelerden gelis-gidis yapilmasi ayni anlamda verilmistir." },
+  { id: 13, p: "Vertical farming allows leafy greens to be grown indoors using stacked trays and LED lighting. Proponents emphasize water recycling and protection against hailstorms, yet high electricity bills still limit profitability to high-margin crops such as herbs and microgreens.", q: "It is stated in the passage that vertical farming currently faces a limit because ----.", opts: ["leafy greens cannot grow under artificial lighting", "high electricity expenses make many crops unprofitable", "indoor trays require more water than open fields", "cities ban commercial greenhouses near markets", "microgreens spoil faster than root vegetables"], ans: 1, exp: "Metnin son kisminda yuksek elektrik faturalarinin karliligi sinirladigi belirtilir." },
+  { id: 14, q: "Microplastic particles have been detected ---- human arterial plaque, raising concerns about cardiovascular inflammation.", opts: ["within", "onto", "beside", "until", "amongst of"], ans: 0, exp: "Doku veya plak icinde anlaminda 'within' edati kullanilir." },
+  { id: 15, q: "It is vital that every clinical researcher ---- informed consent from participants prior to administering experimental drugs.", opts: ["obtains", "obtained", "obtain", "has obtained", "will obtain"], ans: 2, exp: "'It is vital that...' yapisindan sonra subjunctive olarak fiilin yalin hali (obtain) gelir." },
+  { id: 16, q: "---- had the new subway line opened than commuter traffic along the main highway dropped by nearly twenty percent.", opts: ["Scarcely", "Hardly", "No sooner", "Not only", "Seldom"], ans: 2, exp: "Cumledeki 'than' kelimesi sadece 'No sooner ... than' kalibiyla eslesir." },
+  { id: 17, q: "Hardly had the archaeological team cleared the upper layer of ash ---- they uncovered an intact mosaic floor.", opts: ["than", "when", "while", "since", "so"], ans: 1, exp: "'Hardly ... when' ikili baglaci 'tam ... olmüstü ki' anlami verir ('than' almaz)." },
+  { id: 18, q: "Economists warn that prolonged currency volatility could ---- foreign direct investment in emerging manufacturing sectors.", opts: ["deter", "compile", "embrace", "soothe", "attain"], ans: 0, exp: "Yabanci yatirimi 'caydirmak/engellemek' anlaminda 'deter' dogrudur." },
+  { id: 19, q: "Unlike fossil fuel plants, geothermal stations provide continuous baseload power, ----.", opts: ["which makes them reliable regardless of weather fluctuations", "despite wind turbines were installed along the coast", "because underground heat had disappeared centuries ago", "unless solar panels are cleaned every morning", "whereas coal reserves never emit greenhouse gases"], ans: 0, exp: "Virgulden sonra gelen 'which' onceki ana cumleyi niteler." },
+  { id: 20, p: "Vaccination campaigns have sharply reduced measles outbreaks worldwide, yet vaccine hesitancy persists in several regions. Public health researchers note that misinformation spreads faster on social media than verified clinical guidance, making local community trust essential.", q: "According to the passage, addressing vaccine hesitancy requires ----.", opts: ["banning all clinical trials abroad", "building trust within local communities", "replacing vaccines with herbal remedies", "ending international travel restrictions", "lowering production costs of syringes"], ans: 1, exp: "Son cumlede yerel topluluk guveninin (local community trust) sart oldugu vurgulanir." },
+  { id: 21, q: "Many autoimmune disorders are thought to stem ---- a complex interaction between genetic predisposition and environmental triggers.", opts: ["with", "from", "into", "over", "by"], ans: 1, exp: "'Stem from' bir seyden kaynaklanmak anlaminda sabit bir fiil-edat kalibidir." },
+  { id: 22, q: "Since satellite telemetry ---- to track glacier retreat in the 1990s, scientists ---- an accelerating loss of ice mass.", opts: ["began / have documented", "has begun / documented", "had begun / were documenting", "begins / will document", "was beginning / had documented"], ans: 0, exp: "'Since + 1990s' Simple Past (began), ana cumle Present Perfect (have documented) gerektirir." },
+  { id: 23, q: "---- the severe shortage of semiconductor chips, several automakers temporarily suspended assembly lines last year.", opts: ["Owing to", "In spite of", "Whereas", "Provided that", "As though"], ans: 0, exp: "Isim obegi onunde sebep bildiren 'Owing to' (-den dolayi) kullanilir." },
+  { id: 24, q: "The committee recommended that the municipality ---- stricter noise regulations around residential hospitals.", opts: ["enforces", "enforced", "enforce", "has enforced", "was enforcing"], ans: 2, exp: "'Recommend that + ozne + yalin fiil (enforce)' subjunctive kuralidir." },
+  { id: 25, q: "Excessive use of broad-spectrum antibiotics can ---- beneficial gut bacteria and weaken natural immunity.", opts: ["deplete", "endorse", "mimic", "salvage", "prosper"], ans: 0, exp: "Faydali bakterileri 'tuketmek/azaltmak' anlaminda 'deplete' kullanilir." },
+  { id: 26, q: "Although bilingual education demands well-trained teachers, studies show that learning two languages early enhances cognitive flexibility.", opts: ["Iki dilli egitim iyi yetismis ogretmenler gerektirse de arastirmalar erken yasta iki dil ogrenmenin bilissel esnekligi artirdigini gostermektedir.", "Erken yasta iki dil ogrenmek bilissel esnekligi artirdigi icin iyi yetismis ogretmenlere daha az ihtiyac duyulur.", "Iyi yetismis ogretmenler bulunmadikca erken yasta iki dil ogrenmenin bilissel faydasi gorulemez.", "Arastirmalara gore bilissel esneklik yalnizca iki dilli egitim alan ogrencilerde gelismektedir.", "Iki dilli egitim zorlu olsa da ogretmenlerin bilissel esnekligini onemli olcude gelistirir."], ans: 0, exp: "'Although' zitligi ve 'enhances cognitive flexibility' ifadesi dogru ceviride tam karsilanir." },
+  { id: 27, q: "Not until the invention of the electron microscope were biologists able to observe viruses directly.", opts: ["Biologists could observe viruses directly long before the electron microscope was invented.", "Biologists gained the ability to see viruses directly only after the electron microscope was invented.", "The electron microscope was invented specifically to eliminate viral diseases.", "Even with the electron microscope, viruses remained invisible to biologists.", "Biologists stopped studying bacteria once the electron microscope became available."], ans: 1, exp: "'Not until X did Y happen' yapisi 'Y ancak X'ten sonra gerceklesti' anlamina gelir." },
+  { id: 28, p: "Soil erosion degrades arable land faster than natural weathering can replace it. Conservation tillage leaves crop residue on the surface, shielding topsoil from wind and heavy rain while retaining moisture during dry spells.", q: "The passage indicates that conservation tillage helps farmland by ----.", opts: ["eliminating the need for rainfall", "protecting topsoil and keeping moisture", "turning deserts into forests in one year", "removing all weeds without chemicals", "increasing soil salinity over time"], ans: 1, exp: "Toprak yuzeyini korudugu ve kurak donemlerde nemi tuttugu acikca belirtilir." },
+  { id: 29, q: "New satellite sensors are capable ---- detecting methane leaks from industrial facilities within minutes.", opts: ["to", "for", "of", "with", "in"], ans: 2, exp: "'Capable of doing something' sabit sifat-edat kalibidir." },
+  { id: 30, q: "---- had the central library digitized its rare manuscripts than scholars from around the world began requesting access.", opts: ["Hardly", "No sooner", "Scarcely", "Rarely", "Not once"], ans: 1, exp: "Cumledeki 'than' kelimesi 'No sooner ... than' yapisini zorunlu kilar." },
+  { id: 31, q: "While industrial automation increases factory output, ----.", opts: ["it also requires workers to acquire advanced technical skills", "despite robotics had never been used in electronics", "because assembly speeds fell sharply after computerization", "unless manual labor was completely free of human error", "which eliminates the need for electricity in heavy industry"], ans: 0, exp: "'While' ile kurulan karsilastirmada ana cumle tam ve mantikli olmalidir." },
+  { id: 32, q: "The archaeologists' findings ---- previous assumptions that the ancient settlement had been abandoned due to warfare.", opts: ["refuted", "inhabited", "resembled", "nourished", "postponed"], ans: 0, exp: "Onceki varsayimlari 'curutmek/yalanlamak' anlaminda 'refute' kullanilir." },
+  { id: 33, q: "Since remote work policies ---- widespread in 2020, downtown office vacancy rates ---- at historic highs in several capitals.", opts: ["became / have remained", "have become / remained", "had become / were remaining", "become / will remain", "were becoming / had remained"], ans: 0, exp: "'Since + 2020' Simple Past (became), ana cumle Present Perfect (have remained) olur." },
+  { id: 34, q: "Public health officials insisted that contaminated wells ---- sealed immediately to prevent a cholera outbreak.", opts: ["are", "were", "be", "have been", "had been"], ans: 2, exp: "'Insist that + ozne + yalin edilgen (be sealed)' subjunctive yapisidir." },
+  { id: 35, q: "Dietary fiber plays a crucial role ---- regulating blood glucose levels after carbohydrate-rich meals.", opts: ["on", "at", "in", "by", "to"], ans: 2, exp: "'Play a role in doing something' kalibinda 'in' edati kullanilir." },
+  { id: 36, q: "---- the high initial cost of offshore wind turbines, their long-term operating expenses are relatively low.", opts: ["Despite", "Because", "Unless", "Therefore", "As if"], ans: 0, exp: "Isim obegi onunde zitlik bildiren 'Despite' kullanilir." },
+  { id: 37, q: "Rapid urbanization without adequate drainage infrastructure often ---- seasonal flooding in low-lying districts.", opts: ["exacerbates", "alleviates", "exempts", "validates", "curtails"], ans: 0, exp: "Sorunu 'daha da kotulestirmek/artirmak' anlaminda 'exacerbate' dogrudur." },
+  { id: 38, p: "Deep-sea hydrothermal vents support thriving ecosystems without sunlight. Instead of photosynthesis, specialized bacteria oxidize hydrogen sulfide dissolved in superheated water to produce organic matter, forming the base of a unique food web.", q: "It is clear from the passage that deep-sea vent ecosystems rely on ----.", opts: ["sunlight filtering down through clear ocean trenches", "bacteria converting chemical energy into organic matter", "plants adapted to freezing temperatures near the seafloor", "warm surface currents carrying algae to the bottom", "monthly volcanic eruptions that cool the surrounding water"], ans: 1, exp: "Metinde bakterilerin hidrojen sulfuru oksitleyerek organik madde urettigi belirtilir." },
+  { id: 39, q: "Unless carbon capture technologies become more affordable, heavy industries will struggle to meet net-zero pledges.", opts: ["Heavy industries can easily achieve net-zero goals even with costly carbon capture tools.", "If carbon capture systems do not drop in price, heavy industries will have difficulty fulfilling net-zero commitments.", "Affordable carbon capture has already allowed all factories to eliminate emissions.", "Heavy industries refused to make net-zero pledges because capture technology is banned.", "Carbon capture costs will fall only after heavy industries reach net-zero targets."], ans: 1, exp: "'Unless ... become more affordable' kosulu 'If ... do not drop in price' ile birebir eslesir." },
+  { id: 40, q: "Only after the clinical trial results were peer-reviewed ---- permission to distribute the therapy nationwide.", opts: ["the agency granted", "did the agency grant", "the agency had granted", "was granted the agency", "the agency will grant"], ans: 1, exp: "Cumle basinda 'Only after + yan cumle' geldiginde ana cumle devrik (did the agency grant) olur." }
 ];
-let cat="Tumu",list=[],i=0,sel=null,checked=false;
-const cats=()=>["Tumu",...new Set(Q.map(x=>x.c))];
-function drawStart(){startCats.innerHTML="";cats().forEach(x=>{const b=document.createElement("button");b.className="cat"+(x===cat?" active":"");b.textContent=x;b.onclick=()=>{cat=x;drawStart()};startCats.appendChild(b)});}
-function begin(){start.style.display="none";quiz.style.display="block";list=(cat==="Tumu"?Q:Q.filter(x=>x.c===cat)).sort(()=>Math.random()-.5);i=0;load();}
-function load(){const item=list[i%list.length];sel=null;checked=false;meta.textContent=item.c;passage.style.display=item.p?"block":"none";passage.textContent=item.p||"";qtext.textContent=item.q;exp.textContent="";nextBtn.disabled=true;nextBtn.textContent="Devam Et";opts.innerHTML="";item.o.forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent="ABCDE"[k]+") "+t;b.onclick=()=>{if(checked)return;sel=k;[...opts.children].forEach((n,m)=>n.classList.toggle("active",m===k));nextBtn.disabled=false};opts.appendChild(b)});}
-function nextStep(){const item=list[i%list.length];if(!checked){checked=true;opts.children[item.a].classList.add("ok");if(sel!==item.a&&sel!==null)opts.children[sel].classList.add("err");exp.textContent=(sel===item.a?"Dogru: ":"Yanlis ("+"ABCDE"[item.a]+"): ")+item.e;nextBtn.textContent="Sonraki Soru";}else{i++;load();}}
-drawStart();
+
+const STORAGE_KEY = "yds_pratik_v4_state";
+const LETTERS = ["A", "B", "C", "D", "E"];
+
+let state = loadState();
+let queue = [];
+let idx = 0;
+let currentOpts = [];
+let currentAns = 0;
+let selected = null;
+let checked = false;
+let okCount = 0;
+let errCount = 0;
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && Array.isArray(raw.seen) && Array.isArray(raw.wrong)) return raw;
+  } catch (e) {}
+  return { seen: [], wrong: [] };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateTopStats() {
+  const remaining = QUESTIONS.filter(q => !state.seen.includes(q.id)).length;
+  document.getElementById("remBox").textContent = `Kalan: ${remaining}/${QUESTIONS.length}`;
+  document.getElementById("scoreBox").textContent = `D: ${okCount} | Y: ${errCount}`;
+}
+
+function initStartScreen() {
+  const remaining = QUESTIONS.filter(q => !state.seen.includes(q.id)).length;
+  const info = document.getElementById("startInfo");
+  if (remaining === 0) {
+    info.textContent = `Havuzdaki ${QUESTIONS.length} sorunun tamamini cozdun. Devam etmek icin asagidan sifirlayabilir veya yanlislarini tekrarlayabilirsin.`;
+    showEndScreen();
+    return;
+  }
+  info.textContent = `Havuzda cozmedigin ${remaining} / ${QUESTIONS.length} karma YDS sorusu var. Sorular havuz bitene kadar tekrar etmez.`;
+  updateTopStats();
+}
+
+function startQuiz() {
+  const unseen = QUESTIONS.filter(q => !state.seen.includes(q.id));
+  if (unseen.length === 0) {
+    showEndScreen();
+    return;
+  }
+  queue = shuffle(unseen);
+  idx = 0;
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("endScreen").style.display = "none";
+  document.getElementById("quizScreen").style.display = "flex";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (idx >= queue.length) {
+    showEndScreen();
+    return;
+  }
+  const item = queue[idx];
+  selected = null;
+  checked = false;
+
+  const pEl = document.getElementById("qPassage");
+  if (item.p) {
+    pEl.style.display = "block";
+    pEl.textContent = item.p;
+  } else {
+    pEl.style.display = "none";
+    pEl.textContent = "";
+  }
+  document.getElementById("qText").textContent = item.q;
+
+  const indexedOpts = item.opts.map((text, origIdx) => ({
+    text,
+    isCorrect: origIdx === item.ans
+  }));
+  const mixed = shuffle(indexedOpts);
+  currentOpts = mixed.map(o => o.text);
+  currentAns = mixed.findIndex(o => o.isCorrect);
+
+  const optList = document.getElementById("optList");
+  optList.innerHTML = "";
+  currentOpts.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.id = "opt_" + i;
+    btn.onclick = () => pick(i);
+    btn.innerHTML = `<span class="opt-key">${LETTERS[i]})</span><span>${o}</span><span class="opt-mark" id="mark_${i}"></span>`;
+    optList.appendChild(btn);
+  });
+
+  const fb = document.getElementById("fbBox");
+  fb.className = "feedback";
+  fb.textContent = "";
+
+  const btn = document.getElementById("actionBtn");
+  btn.textContent = "Devam Et";
+  btn.className = "btn btn-primary";
+  btn.disabled = true;
+  updateTopStats();
+}
+
+function pick(i) {
+  if (checked) return;
+  selected = i;
+  document.querySelectorAll(".opt").forEach((el, k) => {
+    const isSel = k === i;
+    el.classList.toggle("selected", isSel);
+    document.getElementById("mark_" + k).textContent = isSel ? "✓" : "";
+  });
+  document.getElementById("actionBtn").disabled = false;
+}
+
+function handleAction() {
+  const item = queue[idx];
+  if (!checked) {
+    checked = true;
+    document.getElementById("opt_" + currentAns).classList.add("correct");
+    document.getElementById("mark_" + currentAns).textContent = "✓";
+
+    if (!state.seen.includes(item.id)) {
+      state.seen.push(item.id);
+    }
+
+    const fb = document.getElementById("fbBox");
+    if (selected === currentAns) {
+      okCount++;
+      state.wrong = state.wrong.filter(id => id !== item.id);
+      fb.className = "feedback ok";
+      fb.innerHTML = `<strong>Dogru!</strong> ${item.exp}`;
+    } else {
+      errCount++;
+      if (!state.wrong.includes(item.id)) {
+        state.wrong.push(item.id);
+      }
+      if (selected !== null) {
+        document.getElementById("opt_" + selected).classList.add("wrong");
+        document.getElementById("mark_" + selected).textContent = "✕";
+      }
+      fb.className = "feedback err";
+      fb.innerHTML = `<strong>Yanlis. Dogru cevap: ${LETTERS[currentAns]})</strong><br>${item.exp}`;
+    }
+
+    saveState();
+    updateTopStats();
+
+    const btn = document.getElementById("actionBtn");
+    btn.textContent = "Sonraki Soru ->";
+    btn.className = "btn btn-next";
+  } else {
+    idx++;
+    loadQuestion();
+  }
+}
+
+function showEndScreen() {
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("quizScreen").style.display = "none";
+  document.getElementById("endScreen").style.display = "block";
+  updateTopStats();
+
+  const wrongBtn = document.getElementById("retryWrongBtn");
+  const summary = document.getElementById("endSummary");
+  if (state.wrong.length > 0) {
+    wrongBtn.style.display = "block";
+    wrongBtn.textContent = `Sadece Yanlislarimi Tekrarla (${state.wrong.length} Soru)`;
+    summary.textContent = `Mevcut havuzdaki tum sorulari gordun. Yanlis yaptigin ${state.wrong.length} soruyu tekrar cozebilir veya havuzu sifirlayabilirsin.`;
+  } else {
+    wrongBtn.style.display = "none";
+    summary.textContent = "Tebrikler! Havuzdaki tum sorulari hatasiz tamamladin. Yeni paket ekleyebilir veya havuzu bastan baslatabilirsin.";
+  }
+}
+
+function retryWrongOnly() {
+  const wrongQuestions = QUESTIONS.filter(q => state.wrong.includes(q.id));
+  if (wrongQuestions.length === 0) return;
+  queue = shuffle(wrongQuestions);
+  idx = 0;
+  document.getElementById("endScreen").style.display = "none";
+  document.getElementById("quizScreen").style.display = "flex";
+  loadQuestion();
+}
+
+function resetAllProgress() {
+  state = { seen: [], wrong: [] };
+  okCount = 0;
+  errCount = 0;
+  saveState();
+  startQuiz();
+}
+
+initStartScreen();
 </script>
 </body>
 </html>
