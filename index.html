@@ -1,1 +1,170 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>YDS Pratik</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #090d16; color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; }
+    .title { font-size: 20px; font-weight: 700; color: #38bdf8; }
+    .score { font-size: 14px; background: #131c31; padding: 6px 12px; border-radius: 20px; border: 1px solid #1e293b; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; color: #38bdf8; background: rgba(56,189,248,0.12); padding: 4px 10px; border-radius: 8px; margin-bottom: 10px; }
+    .passage { background: #0b1120; border-left: 3px solid #38bdf8; padding: 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.6; color: #cbd5e1; margin-bottom: 14px; }
+    .question { font-size: 16px; line-height: 1.55; color: #f8fafc; margin-bottom: 16px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt { background: #1e293b; border: 1.5px solid #334155; color: #f1f5f9; padding: 13px 14px; border-radius: 12px; text-align: left; font-size: 15px; cursor: pointer; transition: 0.15s; display: flex; gap: 10px; align-items: flex-start; }
+    .opt:active { transform: scale(0.99); }
+    .opt.selected { border-color: #38bdf8; background: rgba(56,189,248,0.15); }
+    .opt.correct { border-color: #22c55e; background: rgba(34,197,94,0.2); color: #bbf7d0; }
+    .opt.wrong { border-color: #ef4444; background: rgba(239,68,68,0.2); color: #fecaca; }
+    .opt-key { font-weight: 700; color: #38bdf8; min-width: 20px; }
+    .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
+    .btn-next { background: #22c55e; color: #052e16; }
+    .feedback { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.55; display: none; }
+    .feedback.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid #22c55e; color: #dcfce7; }
+    .feedback.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid #ef4444; color: #fee2e2; }
+    .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .cat { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 7px 12px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .cat.active { background: #38bdf8; color: #090d16; font-weight: 700; border-color: #38bdf8; }
+    .start-box { text-align: center; padding: 30px 16px; }
+    .start-box h2 { font-size: 22px; margin-bottom: 10px; color: #f8fafc; }
+    .start-box p { font-size: 14.5px; color: #94a3b8; margin-bottom: 22px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">YDS Pratik</div>
+      <div class="score" id="scoreBox">Doğru: 0 | Yanlış: 0</div>
+    </div>
+
+    <div id="startScreen" class="card start-box">
+      <h2>YDS Soru Pratiği</h2>
+      <p>Edat, zaman, bağlaç, kelime, cümle tamamlama, çeviri, restatement ve paragraf soruları tek ekranda.</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Başla</button>
+    </div>
+
+    <div id="quizScreen" style="display:none; flex-direction:column; gap:12px;">
+      <div class="cats" id="catBar"></div>
+      <div class="card">
+        <div class="badge" id="qCat">Kategori</div>
+        <div class="passage" id="qPassage" style="display:none;"></div>
+        <div class="question" id="qText"></div>
+        <div class="options" id="optList"></div>
+        <div class="feedback" id="fbBox"></div>
+      </div>
+      <button class="btn btn-primary" id="actionBtn" onclick="handleAction()" disabled>Devam Et</button>
+    </div>
+  </div>
+
+<script>
+const QUESTIONS = [
+  { cat: "Edat & Dil Bilgisi", q: "The delay in port clearance was largely attributed ---- unexpected customs inspections rather than mechanical failure.", opts: ["by", "to", "with", "from", "at"], ans: 1, exp: "'Attribute something to something' (bir şeyi bir şeye bağlamak/dayandırmak) kalıbı her zaman 'to' edatı alır." },
+  { cat: "Edat & Dil Bilgisi", q: "The sudden drop in fuel consumption was largely ascribed ---- improved hull coatings rather than lower cruising speeds.", opts: ["for", "by", "to", "with", "over"], ans: 2, exp: "'Ascribe to' tıpkı 'attribute to' gibi 'to' edatıyla kullanılır." },
+  { cat: "Edat & Dil Bilgisi", q: "It is essential that every officer on watch ---- familiar with emergency evacuation procedures before departure.", opts: ["is", "was", "be", "has been", "will be"], ans: 2, exp: "'It is essential that...' gibi gereklilik bildiren kalıplardan sonra fiil özneye bakılmaksızın yalın (be) kullanılır." },
+  { cat: "Zamanlar", q: "Since the canal expansion project ---- in 2016, the annual volume of container traffic through the region ---- steadily.", opts: ["has been completed / increased", "was completed / has increased", "had completed / was increasing", "completes / will increase", "was completing / had increased"], ans: 1, exp: "'Since + geçmiş tarih (in 2016)' yan cümlesi Simple Past (was completed), ana cümle ise günümüze uzanan etki için Present Perfect (has increased) alır." },
+  { cat: "Zamanlar", q: "Since the new tugboat fleet ---- into service in 2019, berth turnaround times ---- noticeably.", opts: ["was entering / had declined", "has entered / declined", "entered / have declined", "enters / decline", "had entered / were declining"], ans: 2, exp: "'Since' bağlacının içindeki eylem geçmişte tamamlandığı için 'entered' (V2), ana cümle ise 'have declined' olur." },
+  { cat: "Bağlaçlar", q: "---- had the container ship left the harbor than the crew detected a sudden drop in engine pressure.", opts: ["Not only", "Hardly", "No sooner", "Scarcely", "Neither"], ans: 2, exp: "Cümle ortasında 'than' olduğu için 'No sooner ... than' (tam ...mıştı ki) ikili bağlacı gerekir. Hardly/Scarcely 'when' ile kullanılır." },
+  { cat: "Bağlaçlar", q: "---- had the pilot boarded the tanker than dense fog rolled across the strait.", opts: ["Hardly", "No sooner", "Rarely", "Not once", "Seldom"], ans: 1, exp: "Ortadaki 'than' ipucu doğrudan 'No sooner ... than' devrik yapısını gerektirir." },
+  { cat: "Cümle Tamamlama", q: "Global trade heavily depends on maritime transport, ----.", opts: ["despite air freight is considerably faster for perishable cargo", "which carries more than eighty percent of international goods by volume", "because port infrastructure was completely abandoned decades ago", "unless vessels are prohibited from crossing international waters", "whereas maritime shipping had never been regulated globally"], ans: 1, exp: "Virgülden sonra gelen 'which' ilgi zamiri kendinden önceki 'maritime transport' kavramını açıklar. 'Despite' arkasına tam cümle alamaz." },
+  { cat: "Kelime", q: "Even minor miscalculations in ballast water management can ---- the stability of a large vessel during rough seas.", opts: ["facilitate", "jeopardize", "comply", "alleviate", "endorse"], ans: 1, exp: "Yanlış hesaplama gemi dengesini 'tehlikeye atar' (jeopardize). Facilitate: kolaylaştırmak, alleviate: hafifletmek." },
+  { cat: "Kelime", q: "Unchecked hull fouling can severely ---- a cargo ship's hydrodynamic efficiency.", opts: ["impair", "foster", "validate", "exempt", "surpass"], ans: 0, exp: "Gövde kirlenmesi hidrodinamik verimliliği 'bozar/zayıflatır' (impair)." },
+  { cat: "Çeviri", q: "Although modern cargo vessels are equipped with advanced radar systems, human error remains the leading cause of collisions at sea.", opts: ["Modern yük gemileri gelişmiş radar sistemleriyle donatılmış olsa da denizdeki çarpışmaların başlıca nedeni insan hatası olmaya devam etmektedir.", "Denizdeki çarpışmaların temel sebebi insan hatası olduğu için modern yük gemileri gelişmiş radar sistemleriyle donatılmaktadır.", "Gelişmiş radar sistemlerine sahip modern yük gemileri bile denizdeki insan hatası kaynaklı çarpışmaları tamamen önleyemez.", "İnsan hatası denizdeki çarpışmaların en yaygın nedeni olduğundan modern yük gemilerine gelişmiş radar sistemleri yerleştirilmiştir.", "Modern yük gemilerinde gelişmiş radar sistemleri bulunmasına rağmen deniz kazalarının tek sorumlusu insan hatasıdır."], ans: 0, exp: "'Although' (-e rağmen / olsa da) zıtlık bağlacı ve 'remains the leading cause' (başlıca nedeni olmaya devam etmektedir) ifadesi A şıkkında birebir karşılanır." },
+  { cat: "Restatement", q: "Port congestion has risen steadily, forcing shipping lines to reduce vessel speeds between major hubs.", opts: ["Shipping lines have voluntarily slowed their vessels down even though ports are less crowded than before.", "Because ports have become increasingly congested, shipping companies have had to lower ship speeds between key hubs.", "Reducing vessel speeds between major hubs is the primary cause of growing congestion at international ports.", "If shipping lines had decreased their speeds earlier, port congestion would not have risen so rapidly.", "Major hubs are expanding their capacity so that vessels no longer need to slow down due to congestion."], ans: 1, exp: "Liman sıkışıklığının artması şirketleri hız düşürmeye zorlamıştır; B şıkkı aynı sebep-sonuç ilişkisini 'Because ... have had to' ile verir." },
+  { cat: "Paragraf", p: "Autonomous surface vessels are increasingly tested for short-sea shipping routes. By relying on satellite positioning, thermal cameras, and automated collision-avoidance algorithms, these ships aim to cut fuel costs and reduce crew fatigue. However, international maritime conventions still require clear legal frameworks regarding liability when an unmanned vessel is involved in an incident at sea.", q: "It is pointed out in the passage that a major obstacle facing autonomous ships is ----.", opts: ["the inability of thermal cameras to operate in bad weather", "the high fuel consumption caused by satellite navigation systems", "the lack of clear legal rules on responsibility during sea incidents", "the refusal of short-sea ports to allow automated docking", "the shortage of algorithms capable of avoiding collisions"], ans: 2, exp: "Son cümlede uluslararası denizcilik sözleşmelerinin insansız gemi kazalarında sorumluluk (liability) konusunda hâlâ net yasal çerçeveye ihtiyaç duyduğu belirtiliyor." }
+];
+
+let activeCat = "Tümü", pool = [], idx = 0, selected = null, checked = false, okCount = 0, errCount = 0;
+
+function startQuiz() {
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("quizScreen").style.display = "flex";
+  renderCats();
+  resetPool();
+}
+
+function renderCats() {
+  const cats = ["Tümü", ...new Set(QUESTIONS.map(q => q.cat))];
+  document.getElementById("catBar").innerHTML = cats.map(c =>
+    `<button class="cat ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function setCat(c) {
+  activeCat = c;
+  renderCats();
+  resetPool();
+}
+
+function resetPool() {
+  const list = activeCat === "Tümü" ? [...QUESTIONS] : QUESTIONS.filter(q => q.cat === activeCat);
+  pool = list.sort(() => Math.random() - 0.5);
+  idx = 0;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (idx >= pool.length) {
+    pool = [...pool].sort(() => Math.random() - 0.5);
+    idx = 0;
+  }
+  const item = pool[idx];
+  selected = null; checked = false;
+  document.getElementById("qCat").textContent = item.cat;
+  const pEl = document.getElementById("qPassage");
+  if (item.p) { pEl.style.display = "block"; pEl.textContent = item.p; } else { pEl.style.display = "none"; }
+  document.getElementById("qText").textContent = item.q;
+  const letters = ["A", "B", "C", "D", "E"];
+  document.getElementById("optList").innerHTML = item.opts.map((o, i) =>
+    `<button class="opt" id="opt_${i}" onclick="pick(${i})"><span class="opt-key">${letters[i]})</span><span>${o}</span></button>`
+  ).join("");
+  const fb = document.getElementById("fbBox");
+  fb.className = "feedback"; fb.textContent = "";
+  const btn = document.getElementById("actionBtn");
+  btn.textContent = "Devam Et"; btn.className = "btn btn-primary"; btn.disabled = true;
+}
+
+function pick(i) {
+  if (checked) return;
+  selected = i;
+  document.querySelectorAll(".opt").forEach((el, k) => el.classList.toggle("selected", k === i));
+  document.getElementById("actionBtn").disabled = false;
+}
+
+function handleAction() {
+  if (!checked) {
+    checked = true;
+    const item = pool[idx];
+    const letters = ["A", "B", "C", "D", "E"];
+    document.getElementById(`opt_${item.ans}`).classList.add("correct");
+    const fb = document.getElementById("fbBox");
+    if (selected === item.ans) {
+      okCount++;
+      fb.className = "feedback ok";
+      fb.innerHTML = `<strong>Doğru!</strong> ${item.exp}`;
+    } else {
+      errCount++;
+      document.getElementById(`opt_${selected}`).classList.add("wrong");
+      fb.className = "feedback err";
+      fb.innerHTML = `<strong>Yanlış. Doğru cevap: ${letters[item.ans]})</strong><br>${item.exp}`;
+    }
+    document.getElementById("scoreBox").textContent = `Doğru: ${okCount} | Yanlış: ${errCount}`;
+    const btn = document.getElementById("actionBtn");
+    btn.textContent = "Sonraki Soru →";
+    btn.className = "btn btn-next";
+  } else {
+    idx++;
+    loadQuestion();
+  }
+}
+</script>
+</body>
+</html>
