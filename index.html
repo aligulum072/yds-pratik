@@ -33,9 +33,10 @@
     .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
     .cat { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 7px 12px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
     .cat.active { background: #38bdf8; color: #090d16; font-weight: 700; border-color: #38bdf8; }
-    .start-box { text-align: center; padding: 30px 16px; }
-    .start-box h2 { font-size: 22px; margin-bottom: 10px; color: #f8fafc; }
-    .start-box p { font-size: 14.5px; color: #94a3b8; margin-bottom: 22px; line-height: 1.5; }
+    .start-box { text-align: center; padding: 26px 16px; }
+    .start-box h2 { font-size: 22px; margin-bottom: 8px; color: #f8fafc; }
+    .start-box p { font-size: 14.5px; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
+    .start-cats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
   </style>
 </head>
 <body>
@@ -47,7 +48,8 @@
 
     <div id="startScreen" class="card start-box">
       <h2>YDS Soru Pratigi</h2>
-      <p>Edat, zaman, baglac, kelime, cumle tamamlama, ceviri, restatement ve paragraf sorulari tek ekranda.</p>
+      <p>Soru tipini sec ve Basla'ya dokun. Sorular tip, saglik, ekonomi, cevre, tarih ve teknoloji alanlarina dagitilmistir.</p>
+      <div class="start-cats" id="startCatBar"></div>
       <button class="btn btn-primary" onclick="startQuiz()">Basla</button>
     </div>
 
@@ -66,22 +68,38 @@
 
 <script>
 const QUESTIONS = [
-  { cat: "Edat & Dil Bilgisi", q: "The delay in port clearance was largely attributed ---- unexpected customs inspections rather than mechanical failure.", opts: ["by", "to", "with", "from", "at"], ans: 1, exp: "'Attribute something to something' kalibi her zaman 'to' edati alir." },
-  { cat: "Edat & Dil Bilgisi", q: "The sudden drop in fuel consumption was largely ascribed ---- improved hull coatings rather than lower cruising speeds.", opts: ["for", "by", "to", "with", "over"], ans: 2, exp: "'Ascribe to' tipki 'attribute to' gibi 'to' edatiyla kullanilir." },
-  { cat: "Edat & Dil Bilgisi", q: "It is essential that every officer on watch ---- familiar with emergency evacuation procedures before departure.", opts: ["is", "was", "be", "has been", "will be"], ans: 2, exp: "'It is essential that...' yapisindan sonra fiil yalin (be) kullanilir." },
-  { cat: "Zamanlar", q: "Since the canal expansion project ---- in 2016, the annual volume of container traffic through the region ---- steadily.", opts: ["has been completed / increased", "was completed / has increased", "had completed / was increasing", "completes / will increase", "was completing / had increased"], ans: 1, exp: "'Since + gecmis tarih' Simple Past (was completed), ana cumle Present Perfect (has increased) alir." },
-  { cat: "Zamanlar", q: "Since the new tugboat fleet ---- into service in 2019, berth turnaround times ---- noticeably.", opts: ["was entering / had declined", "has entered / declined", "entered / have declined", "enters / decline", "had entered / were declining"], ans: 2, exp: "'Since' icindeki eylem gecmiste tamamlandigi icin 'entered', ana cumle 'have declined' olur." },
-  { cat: "Baglaclar", q: "---- had the container ship left the harbor than the crew detected a sudden drop in engine pressure.", opts: ["Not only", "Hardly", "No sooner", "Scarcely", "Neither"], ans: 2, exp: "Cumle ortasindaki 'than' ipucu 'No sooner ... than' ikili baglacini gerektirir." },
-  { cat: "Baglaclar", q: "---- had the pilot boarded the tanker than dense fog rolled across the strait.", opts: ["Hardly", "No sooner", "Rarely", "Not once", "Seldom"], ans: 1, exp: "Ortadaki 'than' ipucu dogrudan 'No sooner ... than' devrik yapisini gerektirir." },
-  { cat: "Cumle Tamamlama", q: "Global trade heavily depends on maritime transport, ----.", opts: ["despite air freight is considerably faster for perishable cargo", "which carries more than eighty percent of international goods by volume", "because port infrastructure was completely abandoned decades ago", "unless vessels are prohibited from crossing international waters", "whereas maritime shipping had never been regulated globally"], ans: 1, exp: "Virgulden sonra gelen 'which' ilgi zamiri onceki kavrami aciklar." },
-  { cat: "Kelime", q: "Even minor miscalculations in ballast water management can ---- the stability of a large vessel during rough seas.", opts: ["facilitate", "jeopardize", "comply", "alleviate", "endorse"], ans: 1, exp: "Yanlis hesaplama gemi dengesini 'tehlikeye atar' (jeopardize)." },
-  { cat: "Kelime", q: "Unchecked hull fouling can severely ---- a cargo ship's hydrodynamic efficiency.", opts: ["impair", "foster", "validate", "exempt", "surpass"], ans: 0, exp: "Govde kirlenmesi hidrodinamik verimliligi 'bozar/zayiflatir' (impair)." },
-  { cat: "Ceviri", q: "Although modern cargo vessels are equipped with advanced radar systems, human error remains the leading cause of collisions at sea.", opts: ["Modern yuk gemileri gelismis radar sistemleriyle donatilmis olsa da denizdeki carpismanin baslica nedeni insan hatasidir.", "Denizdeki carpismanin temel sebebi insan hatasi oldugu icin modern yuk gemileri donatilmaktadir.", "Gelismis radar sistemlerine sahip modern yuk gemileri kazalari tamamen onleyemez.", "Insan hatasi en yaygin neden oldugundan gemilere radar yerlestirilmistir.", "Modern gemilerde radar bulunmasina ragmen tek sorumlu insan hatasidir."], ans: 0, exp: "'Although' zitlik baglaci ve 'leading cause' ifadesi A sikkinda karsilanir." },
-  { cat: "Restatement", q: "Port congestion has risen steadily, forcing shipping lines to reduce vessel speeds between major hubs.", opts: ["Shipping lines have voluntarily slowed down despite less congestion.", "Because ports have become increasingly congested, shipping companies have had to lower ship speeds.", "Reducing vessel speeds is the primary cause of growing congestion.", "If shipping lines had decreased speeds earlier, congestion would not have risen.", "Major hubs are expanding capacity so vessels no longer slow down."], ans: 1, exp: "Liman sikisikliginin artmasi sirketleri hiz dusurmeye zorlamistir; B sikkinda ayni iliski vardir." },
-  { cat: "Paragraf", p: "Autonomous surface vessels are increasingly tested for short-sea shipping routes. By relying on satellite positioning, thermal cameras, and automated collision-avoidance algorithms, these ships aim to cut fuel costs and reduce crew fatigue. However, international maritime conventions still require clear legal frameworks regarding liability when an unmanned vessel is involved in an incident at sea.", q: "It is pointed out in the passage that a major obstacle facing autonomous ships is ----.", opts: ["the inability of thermal cameras to operate in bad weather", "the high fuel consumption caused by satellite navigation systems", "the lack of clear legal rules on responsibility during sea incidents", "the refusal of short-sea ports to allow automated docking", "the shortage of algorithms capable of avoiding collisions"], ans: 2, exp: "Son cumlede insansiz gemi kazalarinda sorumluluk (liability) konusunda net yasal cerceve eksikligi vurgulanir." }
+  { cat: "Edat & Dil Bilgisi", q: "The rise in chronic insomnia has been largely attributed ---- irregular screen exposure rather than caffeine alone.", opts: ["by", "to", "with", "from", "at"], ans: 1, exp: "'Attribute something to something' kalibi 'to' edati alir." },
+  { cat: "Edat & Dil Bilgisi", q: "Early archaeological finds in Anatolia were once ascribed ---- trade links with Mesopotamia, though newer evidence suggests local innovation.", opts: ["for", "by", "to", "with", "over"], ans: 2, exp: "'Ascribe to' yapisi 'to' edatiyla kullanilir." },
+  { cat: "Edat & Dil Bilgisi", q: "It is essential that every hospital laboratory ---- strict calibration checks before releasing diagnostic results.", opts: ["is", "was", "be", "has been", "will be"], ans: 2, exp: "'It is essential that...' sonrasinda fiil yalin (be) gelir." },
+  { cat: "Zamanlar", q: "Since solar panel efficiency ---- sharply in the late 2010s, utility-scale installations ---- across arid regions.", opts: ["has improved / expanded", "improved / have expanded", "had improved / were expanding", "improves / will expand", "was improving / had expanded"], ans: 1, exp: "'Since + gecmis zaman' Simple Past (improved), ana cumle Present Perfect (have expanded) alir." },
+  { cat: "Zamanlar", q: "Since the central bank ---- inflation targeting in 2018, household borrowing costs ---- through several cycles.", opts: ["was adopting / had fluctuated", "has adopted / fluctuated", "adopted / have fluctuated", "adopts / fluctuate", "had adopted / were fluctuating"], ans: 2, exp: "Gecmisteki baslangic 'adopted', bugune uzanan surec 'have fluctuated' ile ifade edilir." },
+  { cat: "Baglaclar", q: "---- had the vaccine rollout begun than hospital admissions from severe pneumonia started to fall.", opts: ["Not only", "Hardly", "No sooner", "Scarcely", "Neither"], ans: 2, exp: "Ortadaki 'than' ipucu 'No sooner ... than' ikili baglacini gerektirir." },
+  { cat: "Baglaclar", q: "---- had the drought eased than agricultural agencies warned of soil salinity in irrigated plains.", opts: ["Hardly", "No sooner", "Rarely", "Not once", "Seldom"], ans: 1, exp: "'than' ile eslesen devrik yapi 'No sooner' dir." },
+  { cat: "Cumle Tamamlama", q: "Urban reforestation lowers summer street temperatures, ----.", opts: ["despite concrete roofs reflects more sunlight in winter", "which reduces cooling demand in densely built neighborhoods", "because soil moisture has vanished across all continents", "unless municipal parks are closed during heatwaves", "whereas tree canopies never absorb airborne pollutants"], ans: 1, exp: "Virgulden sonra gelen 'which' onceki sonucun etkisini aciklar." },
+  { cat: "Kelime", q: "Sudden cuts to preventive funding can ---- decades of progress in maternal healthcare.", opts: ["facilitate", "jeopardize", "comply", "alleviate", "endorse"], ans: 1, exp: "Ilerlemeyi 'tehlikeye atmak' anlaminda 'jeopardize' kullanilir." },
+  { cat: "Kelime", q: "Chronic sleep deprivation can severely ---- memory consolidation in university students.", opts: ["impair", "foster", "validate", "exempt", "surpass"], ans: 0, exp: "Islevi 'bozmak/zayiflatmak' anlaminda 'impair' dogrudur." },
+  { cat: "Ceviri", q: "Although renewable grids reduce carbon emissions, intermittency still requires large-scale energy storage to keep electricity prices stable.", opts: ["Yenilenebilir sebekeler karbon emisyonlarini azaltsa da elektrik fiyatlarini sabit tutmak icin hala buyuk olcekli enerji depolamasi gerekir.", "Elektrik fiyatlari sabit kaldigi icin yenilenebilir sebekeler karbon emisyonlarini buyuk olcude azaltmaktadir.", "Enerji depolama sistemleri gelistirilmedikce yenilenebilir sebekeler karbon emisyonlarini dusuremez.", "Karbon emisyonlarinin azalmasi sayesinde enerji depolama ihtiyacinin onune gecilmistir.", "Yenilenebilir sebekeler yalnizca kucuk olcekli depolama ile fiyat istikrari saglayabilir."], ans: 0, exp: "'Although' zitligi ve 'still requires' ifadesi A sikkinda karsilanir." },
+  { cat: "Restatement", q: "Rising housing costs in city centers have pushed many young professionals to commute from outer suburbs.", opts: ["Outer suburbs have become more expensive than city centers due to commuter demand.", "Because housing in city centers has grown costlier, many young workers now travel in from outer suburbs.", "Commuting from outer suburbs is the main reason city-center rents have doubled.", "Young professionals refused to move to suburbs despite lower rents near the center.", "City councils lowered transit fares so that suburbs would lose residents."], ans: 1, exp: "Merkezdeki kira artisi nedeniyle dis bolgelerden gelis-gidis yapilmasi B sikkinda aynen korunur." },
+  { cat: "Paragraf", p: "Vertical farming allows leafy greens to be grown indoors using stacked trays and LED lighting. Proponents emphasize water recycling and protection against hailstorms, yet high electricity bills still limit profitability to high-margin crops such as herbs and microgreens.", q: "It is stated in the passage that vertical farming currently faces a limit because ----.", opts: ["leafy greens cannot grow under artificial lighting", "electricity expenses make many crops unprofitable", "indoor trays require more water than open fields", "cities ban commercial greenhouses near markets", "microgreens spoil faster than root vegetables"], ans: 1, exp: "Metnin son kisminda yuksek elektrik faturalarinin karliligi yuksek marjli urunlerle sinirladigi belirtilir." }
 ];
 
 let activeCat = "Tumu", pool = [], idx = 0, selected = null, checked = false, okCount = 0, errCount = 0;
+
+function getCategories() {
+  return ["Tumu", ...new Set(QUESTIONS.map(q => q.cat))];
+}
+
+function renderStartCats() {
+  const bar = document.getElementById("startCatBar");
+  bar.innerHTML = "";
+  getCategories().forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "cat" + (c === activeCat ? " active" : "");
+    btn.textContent = c;
+    btn.onclick = () => { activeCat = c; renderStartCats(); };
+    bar.appendChild(btn);
+  });
+}
 
 function startQuiz() {
   document.getElementById("startScreen").style.display = "none";
@@ -91,10 +109,9 @@ function startQuiz() {
 }
 
 function renderCats() {
-  const cats = ["Tumu", ...new Set(QUESTIONS.map(q => q.cat))];
   const bar = document.getElementById("catBar");
   bar.innerHTML = "";
-  cats.forEach(c => {
+  getCategories().forEach(c => {
     const btn = document.createElement("button");
     btn.className = "cat" + (c === activeCat ? " active" : "");
     btn.textContent = c;
@@ -171,6 +188,8 @@ function handleAction() {
     loadQuestion();
   }
 }
+
+renderStartCats();
 </script>
 </body>
 </html>
